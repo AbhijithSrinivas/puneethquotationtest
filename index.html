@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quotation Form</title>
+  <style>
+body { font-family: Arial, sans-serif; background:#f4f6f8; margin:0; padding:20px; }
+.container { max-width:1000px; margin:auto; background:#fff; padding:20px; border-radius:6px; }
+.hidden { display:none; }
+h2 { margin-top:0; }
+
+/* PRODUCT LIST */
+.product-list { display:grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap:15px; margin-top:20px; }
+.product-card { background:#e6e6e6; padding:15px; border-radius:6px; cursor:pointer; font-weight:bold; text-align:center; transition:0.2s; }
+.product-card:hover { background:#cfd8dc; }
+
+/* PRODUCT FORM */
+.form-box { border:1px solid #ddd; padding:15px; border-radius:6px; margin-top:20px; page-break-inside: avoid; break-inside: avoid; }
+.grid { display:grid; grid-template-columns: repeat(3,1fr); gap:12px; }
+label { font-size:14px; }
+input, select { width:100%; padding:6px; border:1px solid #ccc; border-radius:4px; }
+.row { display:flex; justify-content:space-between; align-items:center; margin-top:15px; }
+.amount { font-size:16px; font-weight:bold; }
+
+/* FOOTER */
+.footer { margin-top:30px; border-top:2px solid #ddd; padding-top:20px; display:flex; justify-content:flex-end; gap:20px; page-break-inside: avoid; }
+
+/* A4 PAGE CONTROL */
+.a4 { width:210mm; min-height:297mm; margin:auto; background:#fff; }
+
+@media print {
+  body { background:#fff; padding:0; }
+  .container { box-shadow:none; border-radius:0; }
+  .add-btn { display:none; }
+  .form-box { page-break-inside: avoid; }
+  .footer { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<div class="container a4">
+
+  <!-- HEADER (A4) -->
+  <div class="header">
+    <div class="logo">LOGO</div>
+    <div class="company">
+      <h2>Namma Puneeth Enterprises</h2>
+      <p>N09, Ground Floor Swastik Central, Neeligin Road,<br>
+      New Cotton Market, Hubli - 580029</p>
+      <p>Email : puneeth@gmail.com<br>
+      Contact : +91 00000 00000</p>
+    </div>
+  </div>
+  <hr />
+
+  <!-- PAGE 1 : PRODUCT LIST -->
+  <div id="page1" class="page">
+    <button class="add-btn" onclick="toggleList()">+ Add Products</button>
+
+    <div class="list-wrapper hidden" id="productList">
+      <div class="list-item active" onclick="openForm('Sliding Door')">Sliding Door</div>
+      <div class="list-item" onclick="openForm('Sliding Window')">Sliding Window</div>
+      <div class="list-item" onclick="openForm('Normal Door')">Normal Door</div>
+      <div class="list-item" onclick="openForm('Caboards')">Caboards</div>
+      <div class="list-item" onclick="openForm('Kitchen')">Kitchen</div>
+      <div class="list-item" onclick="openForm('Sliding small window')">Sliding small window</div>
+      <div class="list-item view-more">View more</div>
+    </div>
+  </div>
+
+  <!-- PAGE 2 : FORM -->
+  <div id="page2" class="hidden">
+    <button class="add-btn" onclick="backToProducts()">+ Add Products</button>
+
+    <div id="formsContainer"></div>
+
+    <div class="footer">
+      <div><label>GST (18%)</label><input id="gst" readonly></div>
+      <div><label>Grand Total</label><input id="grand" readonly></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let counter = 1;
+
+function toggleList(){
+  document.getElementById('productList').classList.toggle('hidden');
+}
+
+function openForm(p){
+  document.getElementById('page1').classList.add('hidden');
+  document.getElementById('page2').classList.remove('hidden');
+
+  const container = document.getElementById('formsContainer');
+  const code = 'SW' + String(counter).padStart(2,'0');
+  counter++;
+
+  const form = document.createElement('div');
+  form.className = 'form-box';
+  form.innerHTML = `
+    <h3>Product : ${p}</h3>
+    <div class="grid">
+      <div><label>Code</label><input value="${code}" readonly></div>
+      <div><label>Width (ft)</label><input type="number" class="w"></div>
+      <div><label>Height (ft)</label><input type="number" class="h"></div>
+      <div><label>Total Area (sqft)</label><input class="area" readonly></div>
+
+      <div><label>Profile Brand</label>
+        <select>
+          <option>AluMax</option><option>PrimeProfile</option>
+          <option>EcoBuild</option><option>UltraFrame</option>
+        </select>
+      </div>
+      <div><label>Type</label>
+        <select>
+          <option>Single Panel</option><option>Double Panel</option><option>3 Track</option>
+        </select>
+      </div>
+      <div><label>Glazing</label>
+        <select>
+          <option>Clear Glass</option><option>Frosted Glass</option><option>Toughened Glass</option>
+        </select>
+      </div>
+      <div><label>Profile Color</label>
+        <select>
+          <option>White</option><option>Gray</option><option>Black</option><option>Light Blue</option>
+        </select>
+      </div>
+      <div><label>Rate / Sqft</label><input type="number" class="rate"></div>
+    </div>
+
+    <div class="row">
+      <div><label>Quantity</label><input type="number" class="qty" value="1"></div>
+      <div class="amount">Amount ₹ <span class="amountVal">0</span></div>
+    </div>
+  `;
+
+  container.appendChild(form);
+
+  form.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('input',()=>calcForm(form));
+  });
+}
+
+
+function backToProducts(){
+  document.getElementById('page2').classList.add('hidden');
+  document.getElementById('page1').classList.remove('hidden');
+}
+
+function calcForm(form){
+  const w = +form.querySelector('.w')?.value || 0;
+  const h = +form.querySelector('.h')?.value || 0;
+  const rate = +form.querySelector('.rate')?.value || 0;
+  const qty = +form.querySelector('.qty')?.value || 1;
+
+  const area = w * h;
+  form.querySelector('.area').value = area.toFixed(2);
+
+  const amt = area * rate * qty;
+  form.querySelector('.amountVal').innerText = amt.toFixed(2);
+
+  calcTotals();
+}
+
+function calcTotals(){
+  let total = 0;
+  document.querySelectorAll('.amountVal').forEach(a=> total += +a.innerText);
+  gst.value = (total * 0.18).toFixed(2);
+  grand.value = (total * 1.18).toFixed(2);
+}
+
+
+const wInput=w, hInput=h, areaInput=area;
+</script>
+</body>
+</html>
